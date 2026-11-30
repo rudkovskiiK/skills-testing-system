@@ -276,12 +276,19 @@ while read line; do
                     echo "$imgPath" >> "$imgsListTmpPath"
                 fi
             done
-            feh -f "$imgsListTmpPath" &
-            fehPid="$!"
+            studImgsFehId=''
+            if [ "$(cat "$imgsListTmpPath" | wc -l)" -gt 0 ]; then
+                feh -f "$imgsListTmpPath" &
+                studImgsFehId="$(ps --no-headers -p "$!" -o pid,lstart,comm)"
+            fi
             popd &> /dev/null
             popd &> /dev/null
             batcat --paging=always --file-name 'description' "$descTmpPath" --file-name "code.$language" "$codeTmpPath" --file-name 'out' "$outTmpPath"
-            kill "$fehPid" 2> /dev/null
+            if [ -n "$studImgsFehId" ]; then
+                if ps -o pid,lstart,comm | grep "^${studImgsFehId}$" &> /dev/null; then
+                    kill "$(echo "$studImgsFehId" | sed 's/^[[:space:]]*//' | cut -d ' ' -f 1)"
+                fi
+            fi
             rm "$descTmpPath" "$codeTmpPath" "$outTmpPath" "$imgsListTmpPath"
         fi
     elif checkCmd "$line" '^st \d+ \d+ set [tf]$'; then
