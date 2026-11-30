@@ -374,8 +374,9 @@ bwrap \
 --symlink /usr/lib /lib \
 --symlink /usr/lib64 /lib64 \
 --ro-bind /etc /etc \
---setenv HOME /home/student \
 --dev /dev \
+--tmpfs /tmp \
+--setenv HOME /home/student \
 --ro-bind "$(pwd)/pyenv" /pyenv \
 --ro-bind "$(pwd)/work-tmp/code/${studentId}.txt" /code.$language \
 --bind "$(pwd)/work-tmp/stud-home/$studentId" /home/student \
