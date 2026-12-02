@@ -116,11 +116,11 @@ public class StudentsTestService {
 
     public SimpleTextResponse executeCodeForCurTask(Principal principal, UserCode userCode) throws NoSuchUserException, ExecTaskCodeException {
         Student student = getStudent(principal);
-        Optional<Task> curTask = getCurrentTask(student);
-        if(curTask.isEmpty()) {
-            return new SimpleTextResponse("");
+        if(getCurrentTaskResult(student).map(r -> r.getStatus()).orElse(false)) {
+            userCode.setCode(getCurrentTaskResult(student).get().getCode());
         }
-        if(userCode.getCode() == null || getCurrentTaskResult(student).map(r -> r.getStatus()).orElse(false)) {
+        Optional<Task> curTask = getCurrentTask(student);
+        if(curTask.isEmpty() || userCode.getCode() == null) {
             return new SimpleTextResponse("");
         }
         TaskCodeExecutionService.ExecResult execResult = taskCodeExecutionService.execute(student, userCode.getCode(), curTask.get());
