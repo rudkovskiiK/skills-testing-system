@@ -105,7 +105,7 @@ public class StudentsTestService {
         Optional<Task> curTask = getCurrentTask(student);
         if(curTask.isPresent()) {
             Result result = getCurrentTaskResult(student).orElse(new Result(student, curTask.get()));
-            if(!result.getStatus()) {
+            if(!result.getStatus() && userCode.getCode() != null) {
                 result.setCode(userCode.getCode());
                 resultsRepository.save(result);
             }
