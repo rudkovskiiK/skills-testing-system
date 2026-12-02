@@ -292,14 +292,18 @@ while read line; do
             rm "$descTmpPath" "$codeTmpPath" "$outTmpPath" "$imgsListTmpPath"
         fi
     elif checkCmd "$line" '^st \d+ \d+ set [tf]$'; then
-        studentId="$(echo "$line" | cut -d ' ' -f 2)"
-        taskId="$(echo "$line" | cut -d ' ' -f 3)"
-        flag="$(echo "$line" | cut -d ' ' -f 5 | tr 't' '1' | tr 'f' '0')"
-        resultId="$(echo "SELECT id FROM results WHERE student_id = $studentId AND task_id = $taskId" | sqlite3 "$dbFile")"
-        if [ -z "$resultId" ]; then
-            printNoResultReason "$studentId" "$taskId" | indent
+        if [ "$serverPid" -eq -1 ]; then
+            studentId="$(echo "$line" | cut -d ' ' -f 2)"
+            taskId="$(echo "$line" | cut -d ' ' -f 3)"
+            flag="$(echo "$line" | cut -d ' ' -f 5 | tr 't' '1' | tr 'f' '0')"
+            resultId="$(echo "SELECT id FROM results WHERE student_id = $studentId AND task_id = $taskId" | sqlite3 "$dbFile")"
+            if [ -z "$resultId" ]; then
+                printNoResultReason "$studentId" "$taskId" | indent
+            else
+                echo "UPDATE results SET status = $flag WHERE id = $resultId" | sqlite3 "$dbFile"
+            fi
         else
-            echo "UPDATE results SET status = $flag WHERE id = $resultId" | sqlite3 "$dbFile"
+            echoYellow "To execute this command, you must stop the server!"
         fi
     elif checkCmd "$line" '^start$'; then
         pushd "$testDir" &> /dev/null
