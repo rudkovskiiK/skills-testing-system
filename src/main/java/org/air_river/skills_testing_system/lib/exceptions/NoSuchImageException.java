@@ -15,9 +15,11 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 package org.air_river.skills_testing_system.lib.exceptions;
+import org.air_river.skills_testing_system.models.Student;
 
 public class NoSuchImageException extends Exception {
-    public NoSuchImageException(String msg) {
-        super(msg);
+    public NoSuchImageException(String imageName, Student student) {
+        super("Error: image file '" + imageName + "' doesn't not exist. Student id is " + student.getId());
+        System.err.println(super.getMessage());
     }
 }

@@ -35,6 +35,7 @@ import org.air_river.skills_testing_system.lib.responses.StudentResultInfo;
 import org.air_river.skills_testing_system.lib.exceptions.ExecTaskCodeException;
 import org.air_river.skills_testing_system.lib.exceptions.InvalidImageNameFormatException;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchImageException;
+import org.air_river.skills_testing_system.lib.exceptions.NoSuchStudentHomeDirectory;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchUserException;
 import org.air_river.skills_testing_system.lib.requests.UserCode;
 import org.air_river.skills_testing_system.lib.responses.SimpleTextResponse;
@@ -78,7 +79,7 @@ public class TestController {
 
     @GetMapping("image_names")
     @ResponseBody
-    public List<String> getListOfImageNames(Principal principal) throws NoSuchUserException {
+    public List<String> getListOfImageNames(Principal principal) throws NoSuchUserException, NoSuchStudentHomeDirectory {
         return studentsTestService.getListOfImageNames(principal);
     }
 

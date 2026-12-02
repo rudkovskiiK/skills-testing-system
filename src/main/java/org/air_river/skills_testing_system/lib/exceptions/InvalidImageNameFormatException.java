@@ -15,9 +15,11 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 package org.air_river.skills_testing_system.lib.exceptions;
+import org.air_river.skills_testing_system.models.Student;
 
 public class InvalidImageNameFormatException extends Exception {
-    public InvalidImageNameFormatException(String msg) {
-        super(msg);
+    public InvalidImageNameFormatException(String imageName, Student student) {
+        super("Error: invalid image name format '" + imageName + "'. Student id is " + student.getId());
+        System.err.println(super.getMessage());
     }
 }

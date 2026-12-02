@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.air_river.skills_testing_system.lib.exceptions.ExecTaskCodeException;
 import org.air_river.skills_testing_system.lib.exceptions.InvalidImageNameFormatException;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchImageException;
+import org.air_river.skills_testing_system.lib.exceptions.NoSuchStudentHomeDirectory;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchUserException;
 import org.air_river.skills_testing_system.lib.responses.SimpleTextResponse;
 
@@ -48,6 +49,12 @@ public class ExceptionController {
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public SimpleTextResponse noSuchImageExceptionHandler(NoSuchImageException ex) {
+        return new SimpleTextResponse(ex.getMessage());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public SimpleTextResponse NoSuchStudentHomeDirectoryHandler(NoSuchStudentHomeDirectory ex) {
         return new SimpleTextResponse(ex.getMessage());
     }
 }

@@ -35,6 +35,7 @@ import jakarta.servlet.http.HttpSession;
 import org.air_river.skills_testing_system.lib.exceptions.ExecTaskCodeException;
 import org.air_river.skills_testing_system.lib.exceptions.InvalidImageNameFormatException;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchImageException;
+import org.air_river.skills_testing_system.lib.exceptions.NoSuchStudentHomeDirectory;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchUserException;
 import org.air_river.skills_testing_system.lib.requests.UserCode;
 import org.air_river.skills_testing_system.lib.responses.StudentResultInfo;
@@ -130,27 +131,32 @@ public class StudentsTestService {
         return new SimpleTextResponse(execResult.getCodeOutput());
     }
 
-    public List<String> getListOfImageNames(Principal principal) throws NoSuchUserException {
+    public List<String> getListOfImageNames(Principal principal) throws NoSuchUserException, NoSuchStudentHomeDirectory {
         Student student = getStudent(principal);
         File studHomeDir = new File("work-tmp/stud-home/" + student.getId());
-        return Arrays.stream(studHomeDir.listFiles((dir, name) -> name.matches("^.+\\.(png|jpeg)$"))).map(file -> file.getName()).toList();
+        if(!studHomeDir.isDirectory()) {
+            throw new NoSuchStudentHomeDirectory(studHomeDir);
+        }
+        return Arrays.stream(studHomeDir.listFiles((dir, name) -> name.matches("^.+\\.(png|jpeg)$")))
+            .filter(path -> path.isFile())
+            .map(file -> file.getName()).toList();
     }
 
     public ResponseEntity<InputStreamResource> getImage(String imageName, Principal principal) throws NoSuchUserException,
         InvalidImageNameFormatException, NoSuchImageException {
         Student student = getStudent(principal);
         if(!imageName.matches("^[^/]+\\.(png|jpeg)$")) {
-            throw new InvalidImageNameFormatException("Invalid image name format (" + imageName + ")!");
+            throw new InvalidImageNameFormatException(imageName, student);
         }
         File imageFile = new File("work-tmp/stud-home/" + student.getId() + "/" + imageName);
-        if(!imageFile.exists()) {
-            throw new NoSuchImageException("Image file (" + imageName + ") doesn't not exist!");
+        if(!imageFile.isFile()) {
+            throw new NoSuchImageException(imageName, student);
         }
         InputStream in = null;
         try {
             in = new FileInputStream(imageFile);
         } catch(FileNotFoundException ex) {
-            throw new NoSuchImageException("Image file (" + imageName + ") doesn't not exist!");
+            throw new NoSuchImageException(imageName, student);
         }
         MediaType mediaType = imageName.matches("^.+\\.png$") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
         return ResponseEntity.ok().contentType(mediaType).body(new InputStreamResource(in));
