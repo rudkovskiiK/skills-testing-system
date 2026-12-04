@@ -34,9 +34,10 @@ import jakarta.servlet.http.HttpSession;
 import org.air_river.skills_testing_system.lib.responses.StudentResultInfo;
 import org.air_river.skills_testing_system.lib.exceptions.ExecTaskCodeException;
 import org.air_river.skills_testing_system.lib.exceptions.InvalidImageNameFormatException;
+import org.air_river.skills_testing_system.lib.exceptions.NoStudentCodeException;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchImageException;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchStudentHomeDirectory;
-import org.air_river.skills_testing_system.lib.exceptions.NoSuchUserException;
+import org.air_river.skills_testing_system.lib.exceptions.NoSuchStudentException;
 import org.air_river.skills_testing_system.lib.requests.UserCode;
 import org.air_river.skills_testing_system.lib.responses.SimpleTextResponse;
 import org.air_river.skills_testing_system.services.StudentsTestService;
@@ -60,32 +61,33 @@ public class TestController {
 
     @PostMapping("next_task")
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
-    public void goToNextTask(Principal principal, @RequestBody UserCode userCode) throws NoSuchUserException {
+    public void goToNextTask(Principal principal, @RequestBody UserCode userCode) throws NoSuchStudentException, NoStudentCodeException {
         studentsTestService.goToNextTask(principal, userCode);
     }
 
     @PostMapping("exec_code")
     @ResponseBody
-    public SimpleTextResponse execCode(Principal principal, @RequestBody UserCode userCode) throws
-    NoSuchUserException, ExecTaskCodeException {
+    public SimpleTextResponse execCode(Principal principal, @RequestBody UserCode userCode) throws NoSuchStudentException,
+                                                                                                    NoStudentCodeException,
+                                                                                                    ExecTaskCodeException {
         return studentsTestService.executeCodeForCurTask(principal, userCode);
     }
 
     @GetMapping("result_info")
     @ResponseBody
-    public StudentResultInfo getStudentResultInfo(Principal principal) throws NoSuchUserException {
+    public StudentResultInfo getStudentResultInfo(Principal principal) throws NoSuchStudentException {
         return studentsTestService.getStudentResultInfo(principal);
     }
 
     @GetMapping("image_names")
     @ResponseBody
-    public List<String> getListOfImageNames(Principal principal) throws NoSuchUserException, NoSuchStudentHomeDirectory {
+    public List<String> getListOfImageNames(Principal principal) throws NoSuchStudentException, NoSuchStudentHomeDirectory {
         return studentsTestService.getListOfImageNames(principal);
     }
 
     @GetMapping("image/{name}")
     public ResponseEntity<InputStreamResource> getImage(@PathVariable("name") String imageName,
-        Principal principal) throws NoSuchUserException, InvalidImageNameFormatException,
+        Principal principal) throws NoSuchStudentException, InvalidImageNameFormatException,
         NoSuchImageException {
         return studentsTestService.getImage(imageName, principal);
     }

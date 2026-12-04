@@ -15,9 +15,11 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 package org.air_river.skills_testing_system.lib.exceptions;
+import org.air_river.skills_testing_system.models.Student;
 
-public class NoSuchUserException extends Exception {
-    public NoSuchUserException(String msg) {
-        super(msg);
+public class NoStudentCodeException extends Exception {
+    public NoStudentCodeException(Student student) {
+        super("Error: the student code with id '" + student.getId() + "' is missing from the request!");
+        System.err.println(super.getMessage());
     }
 }

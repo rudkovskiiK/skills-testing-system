@@ -36,7 +36,8 @@ import org.air_river.skills_testing_system.lib.exceptions.ExecTaskCodeException;
 import org.air_river.skills_testing_system.lib.exceptions.InvalidImageNameFormatException;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchImageException;
 import org.air_river.skills_testing_system.lib.exceptions.NoSuchStudentHomeDirectory;
-import org.air_river.skills_testing_system.lib.exceptions.NoSuchUserException;
+import org.air_river.skills_testing_system.lib.exceptions.NoSuchStudentException;
+import org.air_river.skills_testing_system.lib.exceptions.NoStudentCodeException;
 import org.air_river.skills_testing_system.lib.requests.UserCode;
 import org.air_river.skills_testing_system.lib.responses.StudentResultInfo;
 import org.air_river.skills_testing_system.lib.responses.SimpleTextResponse;
@@ -55,14 +56,14 @@ public class StudentsTestService {
     @Autowired
     private TaskCodeExecutionService taskCodeExecutionService;
 
-    private Student getStudent(Principal principal) throws NoSuchUserException {
+    private Student getStudent(Principal principal) throws NoSuchStudentException {
         try {
             Long id = Long.valueOf(principal.getName());
             return studentsRepository.findById(id).get();
-        } catch(NumberFormatException  ex) {
-            throw new NoSuchUserException("Invalid student login (" + principal.getName() + ") format!");
+        } catch(NumberFormatException ex) {
+            throw new NoSuchStudentException(principal.getName());
         } catch(NoSuchElementException ex) {
-            throw new NoSuchUserException("No student with id (" + principal.getName() + ") found!");
+            throw new NoSuchStudentException(principal.getName());
         }
     }
 
@@ -89,7 +90,7 @@ public class StudentsTestService {
         return new StudentResultInfo(status, totalResult);
     }
 
-    public StudentResultInfo getStudentResultInfo(Principal principal) throws NoSuchUserException {
+    public StudentResultInfo getStudentResultInfo(Principal principal) throws NoSuchStudentException {
         Student student = getStudent(principal);
         return getStudentResultInfo(student);
     }
@@ -100,12 +101,15 @@ public class StudentsTestService {
             .toList();
     }
 
-    public void goToNextTask(Principal principal, UserCode userCode) throws NoSuchUserException {
+    public void goToNextTask(Principal principal, UserCode userCode) throws NoSuchStudentException, NoStudentCodeException {
         Student student = getStudent(principal);
+        if(userCode.getCode() == null) {
+            throw new NoStudentCodeException(student);
+        }
         Optional<Task> curTask = getCurrentTask(student);
         if(curTask.isPresent()) {
             Result result = getCurrentTaskResult(student).orElse(new Result(student, curTask.get()));
-            if(!result.getStatus() && userCode.getCode() != null) {
+            if(!result.getStatus()) {
                 result.setCode(userCode.getCode());
                 resultsRepository.save(result);
             }
@@ -114,13 +118,18 @@ public class StudentsTestService {
         studentsRepository.save(student);
     }
 
-    public SimpleTextResponse executeCodeForCurTask(Principal principal, UserCode userCode) throws NoSuchUserException, ExecTaskCodeException {
+    public SimpleTextResponse executeCodeForCurTask(Principal principal, UserCode userCode) throws NoSuchStudentException,
+                                                                                                    NoStudentCodeException,
+                                                                                                    ExecTaskCodeException {
         Student student = getStudent(principal);
+        if(userCode.getCode() == null) {
+            throw new NoStudentCodeException(student);
+        }
         if(getCurrentTaskResult(student).map(r -> r.getStatus()).orElse(false)) {
             userCode.setCode(getCurrentTaskResult(student).get().getCode());
         }
         Optional<Task> curTask = getCurrentTask(student);
-        if(curTask.isEmpty() || userCode.getCode() == null) {
+        if(curTask.isEmpty()) {
             return new SimpleTextResponse("");
         }
         TaskCodeExecutionService.ExecResult execResult = taskCodeExecutionService.execute(student, userCode.getCode(), curTask.get());
@@ -131,7 +140,7 @@ public class StudentsTestService {
         return new SimpleTextResponse(execResult.getCodeOutput());
     }
 
-    public List<String> getListOfImageNames(Principal principal) throws NoSuchUserException, NoSuchStudentHomeDirectory {
+    public List<String> getListOfImageNames(Principal principal) throws NoSuchStudentException, NoSuchStudentHomeDirectory {
         Student student = getStudent(principal);
         File studHomeDir = new File("work-tmp/stud-home/" + student.getId());
         if(!studHomeDir.isDirectory()) {
@@ -142,8 +151,9 @@ public class StudentsTestService {
             .map(file -> file.getName()).toList();
     }
 
-    public ResponseEntity<InputStreamResource> getImage(String imageName, Principal principal) throws NoSuchUserException,
-        InvalidImageNameFormatException, NoSuchImageException {
+    public ResponseEntity<InputStreamResource> getImage(String imageName, Principal principal) throws NoSuchStudentException,
+                                                                                                        InvalidImageNameFormatException,
+                                                                                                        NoSuchImageException {
         Student student = getStudent(principal);
         if(!imageName.matches("^[^/]+\\.(png|jpeg)$")) {
             throw new InvalidImageNameFormatException(imageName, student);
@@ -173,7 +183,7 @@ public class StudentsTestService {
             model.addAttribute("resultInfo", getStudentResultInfo(student));
             model.addAttribute("taskCode", getCurrentTaskResult(student).map(r -> r.getStatus() ? "" : r.getCode()).orElse("Enter your code"));
             return "testPage";
-        } catch(NoSuchUserException ex) {
+        } catch(NoSuchStudentException ex) {
             model.addAttribute("msg", ex.getMessage());
             return "appError";
         }
