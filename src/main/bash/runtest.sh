@@ -193,7 +193,7 @@ printNoResultReason() {
     return 4
 }
 
-echo -en "\033[32m>> \033[0m"
+echo -en "\033[32m($testDir)>> \033[0m"
 while read line; do
     line="$(echo "$line" | sed -E 's/[[:space:]]{2,}/ /g ; s/^ | $//g')"
     nArgs="$(echo "$line" | wc -w)"
@@ -389,6 +389,6 @@ while read line; do
             echoYellow "Error: invalid command, use help" | indent
         fi
     fi
-    echo -en "\033[32m>> \033[0m"
+    echo -en "\033[32m($testDir)>> \033[0m"
 done
 quit 0
