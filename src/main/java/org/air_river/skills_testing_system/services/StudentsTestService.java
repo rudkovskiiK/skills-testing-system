@@ -125,17 +125,18 @@ public class StudentsTestService {
         if(userCode.getCode() == null) {
             throw new NoStudentCodeException(student);
         }
-        if(getCurrentTaskResult(student).map(r -> r.getStatus()).orElse(false)) {
-            userCode.setCode(getCurrentTaskResult(student).get().getCode());
-        }
         Optional<Task> curTask = getCurrentTask(student);
         if(curTask.isEmpty()) {
             return new SimpleTextResponse("");
         }
+        boolean prevStatus = getCurrentTaskResult(student).map(r -> r.getStatus()).orElse(false);
+        if(prevStatus) {
+            userCode.setCode(getCurrentTaskResult(student).get().getCode());
+        }
         TaskCodeExecutionService.ExecResult execResult = taskCodeExecutionService.execute(student, userCode.getCode(), curTask.get());
         Result result = getCurrentTaskResult(student).orElse(new Result(student, curTask.get()));
         result.setCode(userCode.getCode());
-        result.setStatus(execResult.getExitStatus() == 0 ? true : false);
+        result.setStatus(execResult.getExitStatus() == 0 || prevStatus);
         resultsRepository.save(result);
         return new SimpleTextResponse(execResult.getCodeOutput());
     }
