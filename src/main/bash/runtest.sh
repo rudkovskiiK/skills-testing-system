@@ -237,13 +237,26 @@ while read line; do
             echoYellow 'Error: no such student id!' | indent
         else
             allTasks=($(echo "SELECT task_id FROM students_tasks WHERE student_id = $studentId ORDER BY task_id" | sqlite3 "$dbFile" | tr '\n' ' '))
-            solvedTasks=($(echo "SELECT task_id FROM results WHERE student_id = $studentId AND status = 1 ORDER BY task_id" | sqlite3 "$dbFile" | tr '\n' ' '))
-            echo "all: ${allTasks[*]}" | indent
-            echo "solved: ${solvedTasks[*]}" | indent
+            solvedTasks=""
+            unsolvedTasks=""
+            unstartedTasks=""
+            for taskId in ${allTasks[*]}; do
+                taskStatus="$(echo "SELECT status FROM results WHERE student_id = $studentId AND task_id = $taskId" | sqlite3 "$dbFile")"
+                if [ "$taskStatus" = "1" ]; then
+                    solvedTasks="$solvedTasks $taskId"
+                elif [ "$taskStatus" = "0" ]; then
+                    unsolvedTasks="$unsolvedTasks $taskId"
+                else
+                    unstartedTasks="$unstartedTasks $taskId"
+                fi
+            done
+            echo -e "solved:\033[32m$solvedTasks\033[0m" | indent
+            echo -e "unsolved:\033[33m$unsolvedTasks\033[0m" | indent
+            echo -e "unstarted:\033[31m$unstartedTasks\033[0m" | indent
             if [ "${#allTasks[*]}" -gt 0 ]; then
                 nextTaskClickCount="$(echo "SELECT next_task_click_count FROM students WHERE id = $studentId" | sqlite3 "$dbFile")"
                 currentTaskIndex=$(( $nextTaskClickCount % ${#allTasks[*]} ))
-                echo "current: ${allTasks[$currentTaskIndex]}" | indent
+                echo -e "current: \033[36m${allTasks[$currentTaskIndex]}\033[0m" | indent
             fi
         fi
     elif checkCmd "$line" '^st \d+ \d+$'; then
