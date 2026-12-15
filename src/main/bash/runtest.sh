@@ -302,7 +302,9 @@ while read line; do
             rm "$descTmpPath" "$codeTmpPath" "$outTmpPath" "$imgsListTmpPath"
         fi
     elif checkCmd "$line" '^st \d+ \d+ set [tf]$'; then
-        if [ "$serverPid" -eq -1 ]; then
+        if [ "$serverPid" -ne -1 ]; then
+            echoYellow "To execute this command, you must stop the server!"
+        else
             studentId="$(echo "$line" | cut -d ' ' -f 2)"
             taskId="$(echo "$line" | cut -d ' ' -f 3)"
             flag="$(echo "$line" | cut -d ' ' -f 5 | tr 't' '1' | tr 'f' '0')"
@@ -312,8 +314,6 @@ while read line; do
             else
                 echo "UPDATE results SET status = $flag WHERE id = $resultId" | sqlite3 "$dbFile"
             fi
-        else
-            echoYellow "To execute this command, you must stop the server!"
         fi
     elif checkCmd "$line" '^start \d+$'; then
         serverPort="$(echo "$line" | cut -d ' ' -f 2)"
@@ -337,11 +337,11 @@ while read line; do
             done
         fi
     elif checkCmd "$line" '^stop$'; then
-        if [ "$serverPid" -ne -1 ]; then
+        if [ "$serverPid" -eq -1 ]; then
+            echoYellow "Error: server not running!" | indent
+        else
             kill "$serverPid"
             serverPid=-1
-        else
-            echoYellow "Error: server not running!" | indent
         fi
     elif checkCmd "$line" '^log$'; then
         curLogNumLine="$(cat "$logFile" | wc -l)"
