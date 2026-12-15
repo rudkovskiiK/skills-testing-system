@@ -190,7 +190,8 @@ printNoResultReason() {
     return 4
 }
 
-echo -en "\033[32m($testDir)>> \033[0m"
+prompt="\033[32m($testDir)>> \033[0m"
+echo -en "$prompt"
 while read line; do
     line="$(echo "$line" | sed -E 's/[[:space:]]{2,}/ /g ; s/^ | $//g')"
     nArgs="$(echo "$line" | wc -w)"
@@ -335,6 +336,7 @@ while read line; do
                 sleep 2
                 curLogNumLine=$(cat "$logFile" | wc -l)
             done
+            prompt="\033[32m($testDir|$serverPort)>> \033[0m"
         fi
     elif checkCmd "$line" '^stop$'; then
         if [ "$serverPid" -eq -1 ]; then
@@ -342,6 +344,7 @@ while read line; do
         else
             kill "$serverPid"
             serverPid=-1
+            prompt="\033[32m($testDir)>> \033[0m"
         fi
     elif checkCmd "$line" '^log$'; then
         curLogNumLine="$(cat "$logFile" | wc -l)"
@@ -392,6 +395,6 @@ while read line; do
             echoYellow "Error: invalid command, use help" | indent
         fi
     fi
-    echo -en "\033[32m($testDir)>> \033[0m"
+    echo -en "$prompt"
 done
 quit 0
