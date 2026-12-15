@@ -318,7 +318,9 @@ while read line; do
         fi
     elif checkCmd "$line" '^start \d+$'; then
         serverPort="$(echo "$line" | cut -d ' ' -f 2)"
-        if nc -z localhost "$serverPort"; then
+        if [ "$serverPid" -ne -1 ]; then
+            echoYellow "Error: server is already running!" | indent
+        elif nc -z localhost "$serverPort"; then
             echoYellow "Error: port \"$serverPort\" is already in use!" | indent
         else
             logNumLine="$(cat "$logFile" | wc -l)"
