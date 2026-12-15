@@ -319,6 +319,7 @@ while read line; do
             echoYellow "To execute this command, you must stop the server!"
         fi
     elif checkCmd "$line" '^start$'; then
+        logNumLine="$(cat "$logFile" | wc -l)"
         pushd "$testDir" &> /dev/null
         java -jar "$STS_SERVER_PATH" --server.port=$serverPort &>> "log.txt" &
         serverPid=$!
@@ -379,7 +380,7 @@ while read line; do
         echo "st <student_id> <task_id> set [tf] - change the status of a student's task" | indent
         echo 'start - web server start' | indent
         echo 'stop - web server stop' | indent
-        echo 'log - print server log' | indent
+        echo 'log - show the server log since the last start' | indent
         echo 'inst <python_package_name> - install python package into virtual environment inside sandbox' | indent
         echo 'ip - show IP addresses of host network interfaces' | indent
         echo 'q - exit' | indent
