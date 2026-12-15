@@ -102,9 +102,6 @@ readConfig() {
 
     answer="$(getPropertyFromConfig "StudProcMax" "\d+")"
     test $? -eq 0 && export STS_STUD_PROC_MAX="$answer" || error "$answer"
-
-    answer="$(getPropertyFromConfig "serverPort" "\d+")"
-    test $? -eq 0 && serverPort="$answer" || error "$answer"
 }
 readConfig
 chmod -R 755 "$testDir/work-tmp/"* 2> /dev/null
@@ -318,7 +315,8 @@ while read line; do
         else
             echoYellow "To execute this command, you must stop the server!"
         fi
-    elif checkCmd "$line" '^start$'; then
+    elif checkCmd "$line" '^start \d+$'; then
+        serverPort="$(echo "$line" | cut -d ' ' -f 2)"
         logNumLine="$(cat "$logFile" | wc -l)"
         pushd "$testDir" &> /dev/null
         java -jar "$STS_SERVER_PATH" --server.port=$serverPort &>> "log.txt" &
@@ -378,7 +376,7 @@ while read line; do
         echo "st <student_id> - show student task id's" | indent
         echo "st <student_id> <task_id> - run a student's task and show the description, code, and result (including images)" | indent
         echo "st <student_id> <task_id> set [tf] - change the status of a student's task" | indent
-        echo 'start - web server start' | indent
+        echo 'start <port> - start a web server on the specified port' | indent
         echo 'stop - web server stop' | indent
         echo 'log - show the server log since the last start' | indent
         echo 'inst <python_package_name> - install python package into virtual environment inside sandbox' | indent

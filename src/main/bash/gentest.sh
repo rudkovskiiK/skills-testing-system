@@ -338,9 +338,6 @@ MemoryMax:1000M
 MemorySwapMax:0
 RunTasksMax:5
 StudProcMax:100
-
-# server settings
-serverPort:8080
 EOF
 printOk
 
