@@ -317,21 +317,25 @@ while read line; do
         fi
     elif checkCmd "$line" '^start \d+$'; then
         serverPort="$(echo "$line" | cut -d ' ' -f 2)"
-        logNumLine="$(cat "$logFile" | wc -l)"
-        pushd "$testDir" &> /dev/null
-        java -jar "$STS_SERVER_PATH" --server.port=$serverPort &>> "log.txt" &
-        serverPid=$!
-        popd &> /dev/null
-        sleep 2
-        curLogNumLine=$(cat "$logFile" | wc -l)
-        while [ $curLogNumLine -gt $logNumLine ]
-        do
-            numNewLines=$(( $curLogNumLine - $logNumLine ))
-            cat "$logFile" | tail -n $numNewLines | indent
-            logNumLine=$curLogNumLine
+        if nc -z localhost "$serverPort"; then
+            echoYellow "Error: port \"$serverPort\" is already in use!" | indent
+        else
+            logNumLine="$(cat "$logFile" | wc -l)"
+            pushd "$testDir" &> /dev/null
+            java -jar "$STS_SERVER_PATH" --server.port=$serverPort &>> "log.txt" &
+            serverPid=$!
+            popd &> /dev/null
             sleep 2
             curLogNumLine=$(cat "$logFile" | wc -l)
-        done
+            while [ $curLogNumLine -gt $logNumLine ]
+            do
+                numNewLines=$(( $curLogNumLine - $logNumLine ))
+                cat "$logFile" | tail -n $numNewLines | indent
+                logNumLine=$curLogNumLine
+                sleep 2
+                curLogNumLine=$(cat "$logFile" | wc -l)
+            done
+        fi
     elif checkCmd "$line" '^stop$'; then
         if [ "$serverPid" -ne -1 ]; then
             kill "$serverPid"
