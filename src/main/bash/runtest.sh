@@ -23,7 +23,8 @@ quit() {
         kill "$serverPid"
     fi
     if [ "$exitStatus" -eq 0 ]; then
-        echo -e '\r<< bye! >>'
+        echo -ne "\r$(echo "$prompt" | sed 's/./ /g')"
+        echo -e '\r\033[32m<< bye! >>\033[0m'
     fi
     exit "$exitStatus"
 }
