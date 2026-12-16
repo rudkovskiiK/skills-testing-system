@@ -323,6 +323,7 @@ while read line; do
         elif nc -z localhost "$serverPort"; then
             echoYellow "Error: port \"$serverPort\" is already in use!" | indent
         else
+            readConfig
             logNumLine="$(cat "$logFile" | wc -l)"
             pushd "$testDir" &> /dev/null
             java -jar "$STS_SERVER_PATH" --server.port=$serverPort &>> "log.txt" &
