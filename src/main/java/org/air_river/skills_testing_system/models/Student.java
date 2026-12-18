@@ -40,6 +40,7 @@ public class Student {
     private Integer id;
     private String fullName;
     private Boolean loginPermission;
+    private Integer prevTaskClickCount;
     private Integer nextTaskClickCount;
     private Group group;
     @JsonIgnore
@@ -70,6 +71,14 @@ public class Student {
     }
     public void setLoginPermission(Boolean loginPermission) {
         this.loginPermission = loginPermission;
+    }
+
+    @Column(name = "prev_task_click_count", nullable = false)
+    public Integer getPrevTaskClickCount() {
+        return prevTaskClickCount;
+    }
+    public void setPrevTaskClickCount(Integer prevTaskClickCount) {
+        this.prevTaskClickCount = prevTaskClickCount;
     }
 
     @Column(name = "next_task_click_count", nullable = false)
@@ -134,6 +143,7 @@ public class Student {
         if(!(id == null ? st.id == null : id.equals(st.id))) return false;
         if(!(fullName == null ? st.fullName == null : fullName.equals(st.fullName))) return false;
         if(!(loginPermission == null ? st.loginPermission == null : loginPermission.equals(st.loginPermission))) return false;
+        if(!(prevTaskClickCount == null ? st.prevTaskClickCount == null : prevTaskClickCount.equals(st.prevTaskClickCount))) return false;
         if(!(nextTaskClickCount == null ? st.nextTaskClickCount == null : nextTaskClickCount.equals(st.nextTaskClickCount))) return false;
         if(!(group == null ? st.group == null : group.equals(st.group))) return false;
         if(!(password == null ? st.password == null : password.equals(st.password))) return false;
@@ -145,6 +155,7 @@ public class Student {
         int hash = id == null ? 0 : id.hashCode();
         hash += fullName == null ? 0 : fullName.hashCode();
         hash += loginPermission == null ? 0 : loginPermission.hashCode();
+        hash += prevTaskClickCount == null ? 0 : prevTaskClickCount.hashCode();
         hash += nextTaskClickCount == null ? 0 : nextTaskClickCount.hashCode();
         hash += group == null ? 0 : group.hashCode();
         hash += password == null ? 0 : password.hashCode();

@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.math.BigInteger;
 import java.security.Principal;
 import java.util.Arrays;
 import java.util.List;
@@ -71,8 +72,13 @@ public class StudentsTestService {
         if(student.getTasks().isEmpty()) {
             return Optional.empty();
         }
-        int index = student.getNextTaskClickCount() % student.getTasks().size();
-        return Optional.of(student.getTasks().get(index));
+        BigInteger base = BigInteger.valueOf(10);
+        BigInteger taskCount = BigInteger.valueOf(student.getTasks().size());
+        BigInteger nextTaskClickCount = BigInteger.valueOf(student.getNextTaskClickCount());
+        BigInteger prevTaskClickCount = BigInteger.valueOf(student.getPrevTaskClickCount());
+        BigInteger index = base.pow(30).multiply(taskCount).add(nextTaskClickCount)
+                                        .subtract(prevTaskClickCount).remainder(taskCount);
+        return Optional.of(student.getTasks().get(index.intValue()));
     }
 
     private Optional<Result> getCurrentTaskResult(Student student) {
@@ -101,7 +107,7 @@ public class StudentsTestService {
             .toList();
     }
 
-    public void goToNextTask(Principal principal, UserCode userCode) throws NoSuchStudentException, NoStudentCodeException {
+    public void switchTask(Principal principal, UserCode userCode, boolean next) throws NoSuchStudentException, NoStudentCodeException {
         Student student = getStudent(principal);
         if(userCode.getCode() == null) {
             throw new NoStudentCodeException(student);
@@ -114,7 +120,11 @@ public class StudentsTestService {
                 resultsRepository.save(result);
             }
         }
-        student.setNextTaskClickCount(student.getNextTaskClickCount() + 1);
+        if(next) {
+            student.setNextTaskClickCount(student.getNextTaskClickCount() + 1);
+        } else {
+            student.setPrevTaskClickCount(student.getPrevTaskClickCount() + 1);
+        }
         studentsRepository.save(student);
     }
 

@@ -59,10 +59,16 @@ public class TestController {
         return "login";
     }
 
+    @PostMapping("prev_task")
+    @ResponseStatus(code = HttpStatus.NO_CONTENT)
+    public void goToPrevTask(Principal principal, @RequestBody UserCode userCode) throws NoSuchStudentException, NoStudentCodeException {
+        studentsTestService.switchTask(principal, userCode, false);
+    }
+
     @PostMapping("next_task")
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
     public void goToNextTask(Principal principal, @RequestBody UserCode userCode) throws NoSuchStudentException, NoStudentCodeException {
-        studentsTestService.goToNextTask(principal, userCode);
+        studentsTestService.switchTask(principal, userCode, true);
     }
 
     @PostMapping("exec_code")

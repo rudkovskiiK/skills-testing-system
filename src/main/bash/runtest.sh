@@ -253,8 +253,9 @@ while read line; do
             echo -e "unsolved:\033[33m$unsolvedTasks\033[0m" | indent
             echo -e "unstarted:\033[31m$unstartedTasks\033[0m" | indent
             if [ "${#allTasks[*]}" -gt 0 ]; then
+                prevTaskClickCount="$(echo "SELECT prev_task_click_count FROM students WHERE id = $studentId" | sqlite3 "$dbFile")"
                 nextTaskClickCount="$(echo "SELECT next_task_click_count FROM students WHERE id = $studentId" | sqlite3 "$dbFile")"
-                currentTaskIndex=$(( $nextTaskClickCount % ${#allTasks[*]} ))
+                currentTaskIndex="$(echo "((10^30)*${#allTasks[*]} + $nextTaskClickCount - $prevTaskClickCount) % ${#allTasks[*]}" | bc)"
                 echo -e "current: \033[36m${allTasks[$currentTaskIndex]}\033[0m" | indent
             fi
         fi

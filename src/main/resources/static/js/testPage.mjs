@@ -22,6 +22,7 @@ import {shell} from "@codemirror/legacy-modes/mode/shell"
 import {c} from "@codemirror/legacy-modes/mode/clike"
 import {cpp} from "@codemirror/legacy-modes/mode/clike"
 var runCodeButton = document.getElementById("runCodeButton");
+var goPrevTaskButton = document.getElementById("goPrevTaskButton");
 var goNextTaskButton = document.getElementById("goNextTaskButton");
 var codeArea = document.getElementById("codeArea");
 var outputArea = document.getElementById("outputArea");
@@ -126,12 +127,14 @@ runCodeButton.addEventListener("click", async () => {
     execBlock = false
 });
 
-goNextTaskButton.addEventListener("click", () => {
+goPrevTaskButton.addEventListener("click", () => switchTask("/prev_task"));
+goNextTaskButton.addEventListener("click", () => switchTask("/next_task"));
+
+function switchTask(url) {
     if(execBlock) {
         return;
     }
-
-    fetch("/next_task", {
+    fetch(url, {
         method: "POST",
         headers: getBasicHeaders(),
         body: JSON.stringify({code: editor.state.doc.toString()}),
@@ -144,4 +147,4 @@ goNextTaskButton.addEventListener("click", () => {
     }).catch(error => {
         alert(error);
     });
-});
+}

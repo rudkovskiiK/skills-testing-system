@@ -87,6 +87,7 @@ CREATE TABLE groups (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UN
 CREATE TABLE students (id INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL, \
 login_permission BOOLEAN NOT NULL CHECK(login_permission IN (0, 1)) DEFAULT 1, \
 group_id INTEGER REFERENCES groups(id) ON DELETE RESTRICT, password TEXT NOT NULL, \
+prev_task_click_count INTEGER NOT NULL DEFAULT 0, \
 next_task_click_count INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, description TEXT NOT NULL UNIQUE, \
 answer TEXT NOT NULL, difficulty_level INTEGER NOT NULL CHECK(difficulty_level IN (0, 1, 2)), \
