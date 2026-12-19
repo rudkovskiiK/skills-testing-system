@@ -322,6 +322,8 @@ while read line; do
         serverPort="$(echo "$line" | cut -d ' ' -f 2)"
         if [ "$serverPid" -ne -1 ]; then
             echoYellow "Error: server is already running!" | indent
+        elif [ "$serverPort" -lt 1024 ] || [ "$serverPort" -gt 49151 ]; then
+            echoYellow "Error: the port must be in the range from 1024 to 49151!"
         elif nc -z localhost "$serverPort"; then
             echoYellow "Error: port \"$serverPort\" is already in use!" | indent
         else
